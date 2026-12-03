@@ -1,12 +1,14 @@
 :root {
   color-scheme: dark;
-  --background: #090b10;
-  --surface: #151922;
-  --surface-hover: #1d2330;
+  --background: #10140f;
+  --surface: #1a2018;
+  --surface-hover: #242e20;
   --text: #f7f8fc;
-  --muted: #c3c9d5;
-  --accent: #79aaff;
-  --border: #8893a6;
+  --muted: #d1d7c8;
+  --accent: #ffd66b;
+  --accent-strong: #ffbd52;
+  --leaf: #82a96b;
+  --border: #9ca891;
 }
 
 * {
@@ -24,7 +26,8 @@ body {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at top right, rgb(121 170 255 / 14%), transparent 28rem),
+    radial-gradient(circle at top right, rgb(255 214 107 / 14%), transparent 28rem),
+    radial-gradient(circle at 15% 70%, rgb(130 169 107 / 10%), transparent 24rem),
     var(--background);
   color: var(--text);
   font-family:
@@ -58,7 +61,99 @@ body {
 }
 
 .hero {
+  position: relative;
   margin-bottom: clamp(3rem, 7vh, 5rem);
+}
+
+.chamomile {
+  position: absolute;
+  right: 2%;
+  bottom: -1.5rem;
+  width: 11rem;
+  height: 14rem;
+  opacity: 0.96;
+  pointer-events: none;
+}
+
+.stem {
+  position: absolute;
+  left: 5.25rem;
+  bottom: 0;
+  width: 0.35rem;
+  height: 9.5rem;
+  border-radius: 999px;
+  background: var(--leaf);
+  transform: rotate(7deg);
+  transform-origin: bottom;
+}
+
+.leaf {
+  position: absolute;
+  width: 4.25rem;
+  height: 1.45rem;
+  border-radius: 100% 0 100% 0;
+  background: var(--leaf);
+}
+
+.leaf-left {
+  left: 2.1rem;
+  bottom: 3.1rem;
+  transform: rotate(18deg);
+}
+
+.leaf-right {
+  left: 5.45rem;
+  bottom: 5.2rem;
+  transform: scaleX(-1) rotate(18deg);
+}
+
+.flower {
+  position: absolute;
+  top: 0.5rem;
+  left: 2.1rem;
+  width: 7.25rem;
+  height: 7.25rem;
+  transform: rotate(-8deg);
+}
+
+.petal,
+.flower-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+}
+
+.petal {
+  width: 2.15rem;
+  height: 3.8rem;
+  border: 1px solid #e3dfcc;
+  border-radius: 65% 65% 48% 48%;
+  background: #fffdf2;
+  transform-origin: 50% 100%;
+  box-shadow: 0 0.25rem 0.75rem rgb(255 255 255 / 8%);
+}
+
+.petal-1 { transform: translate(-50%, -100%) rotate(0deg) translateY(-0.75rem); }
+.petal-2 { transform: translate(-50%, -100%) rotate(45deg) translateY(-0.75rem); }
+.petal-3 { transform: translate(-50%, -100%) rotate(90deg) translateY(-0.75rem); }
+.petal-4 { transform: translate(-50%, -100%) rotate(135deg) translateY(-0.75rem); }
+.petal-5 { transform: translate(-50%, -100%) rotate(180deg) translateY(-0.75rem); }
+.petal-6 { transform: translate(-50%, -100%) rotate(225deg) translateY(-0.75rem); }
+.petal-7 { transform: translate(-50%, -100%) rotate(270deg) translateY(-0.75rem); }
+.petal-8 { transform: translate(-50%, -100%) rotate(315deg) translateY(-0.75rem); }
+
+.flower-center {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 0.25rem solid #ffad32;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, #ffe79a 0 12%, transparent 13%),
+    var(--accent-strong);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  box-shadow: 0 0 1.25rem rgb(255 189 82 / 35%);
 }
 
 .eyebrow {
@@ -77,6 +172,8 @@ p {
 }
 
 h1 {
+  position: relative;
+  z-index: 1;
   max-width: 12ch;
   margin-bottom: 0.5rem;
   font-size: clamp(4rem, 12vw, 8.5rem);
@@ -156,6 +253,14 @@ footer p {
 @media (max-width: 36rem) {
   h1 {
     font-size: clamp(3.5rem, 20vw, 5.5rem);
+  }
+
+  .chamomile {
+    right: -2.25rem;
+    bottom: -2.25rem;
+    width: 8.5rem;
+    transform: scale(0.72);
+    transform-origin: bottom right;
   }
 
   .button {
