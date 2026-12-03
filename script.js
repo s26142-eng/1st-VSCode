@@ -8,6 +8,57 @@ const reportList = document.querySelector("#report-list");
 const reportCount = document.querySelector("#report-count");
 const storageMessage = document.querySelector("#storage-message");
 const clearReportsButton = document.querySelector("#clear-reports");
+const welcomeForm = document.querySelector("#welcome-form");
+const visitorNameInput = document.querySelector("#visitor-name");
+const welcomeTitle = document.querySelector("#welcome-title");
+const welcomeMessage = document.querySelector("#welcome-message");
+const welcomeDate = document.querySelector("#welcome-date");
+const welcomeTime = document.querySelector("#welcome-time");
+
+const dateFormatter = new Intl.DateTimeFormat("en-ZA", {
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const timeFormatter = new Intl.DateTimeFormat("en-ZA", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function updateWelcomeClock() {
+  const now = new Date();
+  const localDate = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  welcomeDate.dateTime = localDate;
+  welcomeDate.textContent = dateFormatter.format(now);
+  welcomeTime.dateTime = `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes(),
+  ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+  welcomeTime.textContent = timeFormatter.format(now);
+}
+
+updateWelcomeClock();
+setInterval(updateWelcomeClock, 1000);
+
+welcomeForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = visitorNameInput.value.trim();
+  if (!name) {
+    welcomeMessage.textContent = "Enter a name to personalize your greeting.";
+    return;
+  }
+
+  welcomeTitle.textContent = `Welcome, ${name}!`;
+  welcomeMessage.textContent = `Have a safer journey, ${name}. Your name is not saved.`;
+});
 
 function isSavedReport(report) {
   return (

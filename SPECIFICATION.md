@@ -58,7 +58,23 @@ user roles.
 - **FR-13:** State prominently that reports remain on this browser and are not
   sent or shared.
 
-### 4.3 Production capability boundary
+### 4.3 Personalized welcome
+
+- **FR-14:** Display a welcome heading with the visitor's current local date
+  and time.
+- **FR-15:** Let visitors enter a name of up to 40 characters to personalize
+  the greeting.
+- **FR-16:** Use the name only for the current page view; do not save or
+  transmit it.
+- **FR-17:** Update the displayed local clock while the page is open.
+
+### 4.4 Demo contact details
+
+- **FR-18:** Display the supplied Mangaung call-centre number as an unverified
+  demo contact, not as an official municipal channel. Do not display an email
+  address until one can be verified.
+
+### 4.5 Production capability boundary
 
 The following are **not implemented** and must not be implied by the prototype:
 
@@ -89,6 +105,9 @@ device may be able to view it. Visitors can clear all locally saved reports.
 
 ## 6. User experience and accessibility
 
+- Use a South African road-sign-inspired palette of safety yellow, charcoal,
+  red alert accents, and guide-sign green; do not present it as official agency
+  branding.
 - Use plain language, clear labels, helpful examples, and visible required-field
   indicators.
 - Support keyboard navigation, visible focus, semantic headings, and screen
@@ -104,6 +123,10 @@ device may be able to view it. Visitors can clear all locally saved reports.
 - Do not collect unnecessary personal or precise location data.
 - Explain that report data is saved locally and may be visible to others with
   access to the same browser profile or device.
+- Keep the optional welcome name in page memory only; do not store or transmit
+  it.
+- Label unverified contact details as demo information and do not imply that
+  they reach municipal services.
 - Do not claim that a report has been delivered, verified, or acted upon.
 - A future service that stores or forwards reports must document retention,
   access controls, consent, abuse handling, and the receiving organization.
@@ -120,6 +143,12 @@ device may be able to view it. Visitors can clear all locally saved reports.
   50.
 - A visitor can confirm clearing all locally saved reports.
 - The page clearly discloses local-only storage and that reports are not sent.
+- The welcome panel displays the visitor's local date and time and updates
+  while the page is open.
+- Submitting a valid name personalizes the greeting; reloading the page clears
+  the name.
+- The displayed Mangaung number is labeled unverified and is not presented as
+  an emergency or official reporting channel.
 - The page is usable at narrow mobile widths and with keyboard navigation.
 - The site and its assets can be served as a static GitHub Pages site.
 
@@ -141,7 +170,8 @@ were also checked.
 
 GitHub Pages serves static files; it does not provide the report-processing
 backend required for a live municipal reporting service. Reports currently
-remain in each visitor's browser and are not submitted to an authority.
+remain in each visitor's browser and are not submitted to an authority. The
+page displays only a demo call-centre number, clearly marked as unverified.
 
 ## 11. W05 documentation saved
 

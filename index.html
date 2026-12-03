@@ -27,6 +27,35 @@
     </header>
 
     <main id="main">
+      <section class="welcome-panel" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+          <p class="eyebrow">Good to see you</p>
+          <h2 id="welcome-title">Welcome to RoadReady SA</h2>
+        </div>
+        <div class="welcome-clock" aria-label="Your local date and time">
+          <p class="welcome-clock-label">Your local date and time</p>
+          <time id="welcome-date"></time>
+          <time id="welcome-time"></time>
+        </div>
+        <form class="welcome-form" id="welcome-form">
+          <label for="visitor-name">What should we call you?</label>
+          <div class="welcome-form-controls">
+            <input
+              id="visitor-name"
+              name="visitor-name"
+              type="text"
+              placeholder="Your name"
+              autocomplete="given-name"
+              maxlength="40"
+              required
+            />
+            <button class="welcome-submit" type="submit">Say hello</button>
+          </div>
+          <p class="welcome-note">Your name is used for this greeting only and is not saved.</p>
+          <p class="welcome-message" id="welcome-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow"><span aria-hidden="true">🇿🇦</span> A community-powered road safety concept</p>
@@ -172,6 +201,21 @@
             potholes across South Africa. The goal is to make it easier for
             neighbours to share useful information and stay alert on the road.
           </p>
+        </div>
+      </section>
+
+      <section class="contact-section" aria-labelledby="contact-title">
+        <div>
+          <p class="eyebrow">Mangaung, Free State</p>
+          <h2 id="contact-title">Contact information</h2>
+          <p class="contact-disclaimer">
+            This portfolio demo number has not been verified by the municipality
+            and is not an official reporting channel. Do not use it for emergencies.
+          </p>
+        </div>
+        <div class="contact-card">
+          <span class="contact-label">Demo call-centre number · unverified</span>
+          <p class="contact-number">070 000 0000</p>
         </div>
       </section>
     </main>
