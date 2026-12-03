@@ -1,6 +1,6 @@
 # RoadReady SA — System Specification
 
-**Document status:** W03 implementation tested; W04 deployment successful
+**Document status:** W03 implementation tested; W04 deployment successful; W05 documentation saved
 **Project type:** GitHub Pages prototype for a South African pothole-reporting concept  
 **Current implementation:** Static HTML, CSS, and client-side JavaScript
 
@@ -142,3 +142,9 @@ were also checked.
 GitHub Pages serves static files; it does not provide the report-processing
 backend required for a live municipal reporting service. Reports currently
 remain in each visitor's browser and are not submitted to an authority.
+
+## 11. W05 documentation saved
+
+This specification is saved as `SPECIFICATION.md` in the repository root and
+version-controlled on `main`. It records the prototype requirements, privacy
+and safety boundaries, W03 local test results, and W04 deployment status.
