@@ -130,15 +130,36 @@
           ></textarea>
 
           <button class="button button-primary submit-button" type="submit">
-            Share a demo report <span aria-hidden="true">→</span>
+            Save report on this device <span aria-hidden="true">→</span>
           </button>
           <p class="demo-disclaimer">
-            This is a portfolio demo. Submitting displays a temporary
-            confirmation only; reports are <strong>not saved or sent to a
-            municipality or emergency service.</strong>
+            This portfolio demo saves reports in this browser on this device.
+            They are <strong>not shared or sent to a municipality or emergency
+            service.</strong> Other people using this browser may be able to
+            see them.
           </p>
           <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
         </form>
+      </section>
+
+      <section class="saved-reports" aria-labelledby="saved-reports-title">
+        <div class="saved-reports-heading">
+          <div>
+            <p class="eyebrow">Saved on this device</p>
+            <h2 id="saved-reports-title">Your recent reports</h2>
+            <p class="saved-report-note">
+              Reports are stored only in this browser and are not shown to other
+              visitors or sent anywhere. Anyone using this browser may be able
+              to see them. Up to 50 reports are kept here.
+            </p>
+          </div>
+          <button class="clear-button" id="clear-reports" type="button" hidden>
+            Clear saved reports
+          </button>
+        </div>
+        <p class="report-count" id="report-count" aria-live="polite"></p>
+        <ul class="report-list" id="report-list"></ul>
+        <p class="storage-message" id="storage-message" role="status" aria-live="polite"></p>
       </section>
 
       <section class="about-section" aria-labelledby="about-title">

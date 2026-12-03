@@ -1,0 +1,131 @@
+# RoadReady SA — System Specification
+
+**Document status:** W03 implementation specification  
+**Project type:** GitHub Pages prototype for a South African pothole-reporting concept  
+**Current implementation:** Static HTML, CSS, and client-side JavaScript
+
+## 1. Purpose
+
+RoadReady SA is a community-focused concept for helping people report and learn
+about potholes on South African roads. It aims to make sharing a road hazard
+simple, accessible, and safety-conscious.
+
+The published site is a front-end demonstration. Reports are stored in the
+current browser's local storage only. They are not transmitted, shared with
+other visitors, mapped, or routed to municipalities or emergency services.
+
+## 2. Goals
+
+- Explain the RoadReady SA concept and how community reporting could work.
+- Let a visitor save a simple pothole report on the current device and browser.
+- Let a visitor review and clear reports saved by that browser.
+- Make the experience welcoming, mobile-friendly, and accessible.
+- Clearly explain local-only storage and encourage safe use.
+
+## 3. Users
+
+- **Community reporter:** A person who has safely stopped and wants to describe
+  a pothole.
+- **Site visitor:** A person learning about the concept and its intended use.
+
+The current prototype does not have administrator, municipal, or authenticated
+user roles.
+
+## 4. Functional requirements
+
+### 4.1 Informational site
+
+- **FR-01:** Show the service name, purpose, and South African community focus.
+- **FR-02:** Explain the basic reporting flow: spot a hazard, share details, and
+  look out for other road users.
+- **FR-03:** Provide navigation links to the explanatory and report sections.
+- **FR-04:** Include a safety reminder not to report while driving or near
+  traffic.
+
+### 4.2 Demo report form
+
+- **FR-05:** Provide a required location field, limited to 120 characters.
+- **FR-06:** Require one severity selection: Small, Medium, or Large.
+- **FR-07:** Provide an optional details field, limited to 300 characters.
+- **FR-08:** Validate required fields before accepting a submission.
+- **FR-09:** On valid submission, save the report in the current browser's local
+  storage, show a confirmation, and clear the form.
+- **FR-10:** Show up to five most recent saved reports, including location,
+  severity, submission time, and optional details.
+- **FR-11:** Keep no more than the 50 most recent reports in local storage.
+- **FR-12:** Provide a confirmation step before clearing all reports saved in
+  the current browser.
+- **FR-13:** State prominently that reports remain on this browser and are not
+  sent or shared.
+
+### 4.3 Production capability boundary
+
+The following are **not implemented** and must not be implied by the prototype:
+
+- Server-side storage, synchronization across devices, or public report
+  listings.
+- GPS coordinates, map display, photos, or route recommendations.
+- Submission to a municipality, road agency, or emergency service.
+- Report review, verification, status tracking, notifications, or accounts.
+
+Any production implementation must identify and integrate an appropriate
+receiving authority or service before describing reports as delivered.
+
+## 5. Report data
+
+The demo form collects only:
+
+| Field | Requirement | Limit / values |
+| --- | --- | --- |
+| Location | Required | Text, up to 120 characters |
+| Severity | Required | Small, Medium, or Large |
+| Additional details | Optional | Text, up to 300 characters |
+
+The prototype does not request a name, email address, phone number, or precise
+GPS location. Submitted report fields and a submission timestamp are persisted
+in the browser's local storage, with a maximum of 50 reports. This data is not
+transmitted by the page; anyone with access to the same browser profile or
+device may be able to view it. Visitors can clear all locally saved reports.
+
+## 6. User experience and accessibility
+
+- Use plain language, clear labels, helpful examples, and visible required-field
+  indicators.
+- Support keyboard navigation, visible focus, semantic headings, and screen
+  reader announcements for form feedback.
+- Respect reduced-motion preferences.
+- Adapt the layout for mobile and desktop screens without horizontal overflow.
+- Use high-contrast text and controls, and do not rely on colour alone to explain
+  form meaning.
+
+## 7. Safety, privacy, and reliability
+
+- Remind people to report only when safely parked or away from traffic.
+- Do not collect unnecessary personal or precise location data.
+- Explain that report data is saved locally and may be visible to others with
+  access to the same browser profile or device.
+- Do not claim that a report has been delivered, verified, or acted upon.
+- A future service that stores or forwards reports must document retention,
+  access controls, consent, abuse handling, and the receiving organization.
+
+## 8. Acceptance criteria
+
+- A visitor can navigate to the how-it-works and report sections.
+- Submitting the form without a location or severity is blocked by browser
+  validation.
+- Submitting valid details saves a report locally, displays a confirmation, and
+  clears the form.
+- A saved report remains visible after a page reload in the same browser.
+- The list shows no more than five recent reports; storage retains no more than
+  50.
+- A visitor can confirm clearing all locally saved reports.
+- The page clearly discloses local-only storage and that reports are not sent.
+- The page is usable at narrow mobile widths and with keyboard navigation.
+- The site and its assets can be served as a static GitHub Pages site.
+
+## 9. Deployment and current limitations
+
+The prototype is hosted on GitHub Pages at
+<https://s26142-eng.github.io/1st-VSCode/>. GitHub Pages serves static files;
+it does not provide the report-processing backend required for a live
+municipal reporting service.
