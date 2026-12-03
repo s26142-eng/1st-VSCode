@@ -1,6 +1,6 @@
 # RoadReady SA — System Specification
 
-**Document status:** W03 implementation specification  
+**Document status:** W03 implementation tested; W04 deployment successful
 **Project type:** GitHub Pages prototype for a South African pothole-reporting concept  
 **Current implementation:** Static HTML, CSS, and client-side JavaScript
 
@@ -123,9 +123,22 @@ device may be able to view it. Visitors can clear all locally saved reports.
 - The page is usable at narrow mobile widths and with keyboard navigation.
 - The site and its assets can be served as a static GitHub Pages site.
 
-## 9. Deployment and current limitations
+## 9. W03 implementation and local test
 
-The prototype is hosted on GitHub Pages at
-<https://s26142-eng.github.io/1st-VSCode/>. GitHub Pages serves static files;
-it does not provide the report-processing backend required for a live
-municipal reporting service.
+The W03 browser-local reporting flow is implemented. Local browser testing
+verified that a report can be saved, remains available after reloading the page,
+and can be cleared after confirmation. Required location validation, the
+50-report storage limit, the five-report display limit, and the mobile layout
+were also checked.
+
+## 10. W04 deployment status and current limitations
+
+- **Status:** Deployed successfully to GitHub Pages on 3 December 2026.
+- **Deployment branch:** `main`
+- **Deployed revision:** `48d50a2`
+- **Live site:** <https://s26142-eng.github.io/1st-VSCode/>
+- **Build and deployment:** GitHub Pages workflow completed successfully.
+
+GitHub Pages serves static files; it does not provide the report-processing
+backend required for a live municipal reporting service. Reports currently
+remain in each visitor's browser and are not submitted to an authority.
