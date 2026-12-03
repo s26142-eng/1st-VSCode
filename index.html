@@ -1,68 +1,166 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-ZA">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Ntshiuwa - Junior Manager and personal introduction."
+      content="RoadReady SA is a friendly concept for reporting potholes and helping South African communities flag road hazards."
     />
-    <title>Ntshiuwa | Personal Introduction</title>
+    <meta name="theme-color" content="#fffaf0" />
+    <title>RoadReady SA | Spot it. Share it. Make roads safer.</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
 
-    <main id="main" class="profile">
-      <header class="hero" aria-labelledby="profile-name">
-        <div class="chamomile" aria-hidden="true">
-          <span class="stem"></span>
-          <span class="leaf leaf-left"></span>
-          <span class="leaf leaf-right"></span>
-          <span class="flower">
-            <span class="petal petal-1"></span>
-            <span class="petal petal-2"></span>
-            <span class="petal petal-3"></span>
-            <span class="petal petal-4"></span>
-            <span class="petal petal-5"></span>
-            <span class="petal petal-6"></span>
-            <span class="petal petal-7"></span>
-            <span class="petal petal-8"></span>
-            <span class="flower-center"></span>
-          </span>
-        </div>
-        <p class="eyebrow">Personal introduction</p>
-        <h1 id="profile-name">Ntshiuwa</h1>
-        <p class="tagline">Junior Manager</p>
-      </header>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="RoadReady SA home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>RoadReady <span class="brand-country">SA</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a class="nav-cta" href="#report">Report a pothole <span aria-hidden="true">↓</span></a>
+      </nav>
+    </header>
 
-      <section class="card" aria-labelledby="about-heading">
-        <h2 id="about-heading">About</h2>
-        <p>
-          I am an IT Junior Manager with an interest in coordinating technology
-          projects, supporting teams, and delivering reliable digital solutions.
-          I am motivated by clear communication, thoughtful problem-solving,
-          and helping people use technology effectively. I am continually
-          developing my leadership and technical skills while growing in a
-          collaborative IT environment.
-        </p>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true">🇿🇦</span> A community-powered road safety concept</p>
+          <h1 id="hero-title">Spot it.<br />Share it.<br /><span>Make roads safer.</span></h1>
+          <p class="hero-description">
+            See a pothole on your route? Help your community look out for one
+            another by sharing where it is. Every heads-up can help someone
+            travel a little safer.
+          </p>
+          <a class="button button-primary" href="#report">
+            Report a pothole <span aria-hidden="true">→</span>
+          </a>
+          <p class="hero-note"><span aria-hidden="true">📍</span> Made for South African roads and communities</p>
+        </div>
+
+        <div class="road-art" aria-label="Illustration of a road with a pothole warning">
+          <div class="sun" aria-hidden="true"></div>
+          <div class="road-sign">
+            <span class="sign-icon" aria-hidden="true">!</span>
+            <span>ROUGH<br />ROAD AHEAD</span>
+          </div>
+          <div class="road" aria-hidden="true">
+            <span class="road-line"></span>
+            <span class="pothole"></span>
+          </div>
+          <div class="art-caption"><span aria-hidden="true">👀</span> Your local road scout</div>
+        </div>
       </section>
 
-      <section class="card" aria-labelledby="connect-heading">
-        <h2 id="connect-heading">Connect</h2>
-        <a
-          class="button"
-          href="https://github.com/s26142-eng"
-          rel="noopener noreferrer"
-        >
-          View my GitHub profile
-          <span aria-hidden="true">↗</span>
-        </a>
+      <section class="steps-section" id="how-it-works" aria-labelledby="steps-title">
+        <div class="section-heading">
+          <p class="eyebrow">Small action, big difference</p>
+          <h2 id="steps-title">It’s as easy as 1, 2, 3.</h2>
+        </div>
+        <div class="steps">
+          <article class="step-card step-yellow">
+            <span class="step-number">01</span>
+            <span class="step-emoji" aria-hidden="true">🕵️</span>
+            <h3>Spot a pothole</h3>
+            <p>Notice a road hazard on your journey? Keep a safe distance and never use your phone while driving.</p>
+          </article>
+          <article class="step-card step-pink">
+            <span class="step-number">02</span>
+            <span class="step-emoji" aria-hidden="true">📍</span>
+            <h3>Share the details</h3>
+            <p>Tell us the road or area and how serious it looks. A clear location helps others find it.</p>
+          </article>
+          <article class="step-card step-green">
+            <span class="step-number">03</span>
+            <span class="step-emoji" aria-hidden="true">🤝</span>
+            <h3>Look out for each other</h3>
+            <p>Community reports can raise awareness and help people plan a safer route.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-section" id="report" aria-labelledby="report-title">
+        <div class="report-intro">
+          <p class="eyebrow">Help your neighbours out</p>
+          <h2 id="report-title">Found a pothole?<br />Let’s flag it.</h2>
+          <p>Share what you know. It only takes a moment.</p>
+          <div class="safety-note">
+            <span aria-hidden="true">💛</span>
+            <p><strong>Your safety comes first.</strong> Only report when you are safely parked or away from traffic.</p>
+          </div>
+        </div>
+        <form class="report-form" id="report-form">
+          <div class="form-heading">
+            <span aria-hidden="true">🛣️</span>
+            <div>
+              <h3>Pothole details</h3>
+              <p>All fields marked <span aria-hidden="true">*</span> are required.</p>
+            </div>
+          </div>
+          <label for="location">Where is it? <span aria-hidden="true">*</span></label>
+          <input
+            id="location"
+            name="location"
+            type="text"
+            placeholder="e.g. Main Road, Soweto"
+            autocomplete="street-address"
+            required
+            maxlength="120"
+          />
+
+          <label for="severity">How serious does it look? <span aria-hidden="true">*</span></label>
+          <select id="severity" name="severity" required>
+            <option value="" selected disabled>Choose a level</option>
+            <option value="Small">Small — drive with care</option>
+            <option value="Medium">Medium — difficult to avoid</option>
+            <option value="Large">Large — could be dangerous</option>
+          </select>
+
+          <label for="details">Anything else to share? <span class="optional">(optional)</span></label>
+          <textarea
+            id="details"
+            name="details"
+            rows="3"
+            placeholder="Nearby landmark, lane, or other helpful detail"
+            maxlength="300"
+          ></textarea>
+
+          <button class="button button-primary submit-button" type="submit">
+            Share a demo report <span aria-hidden="true">→</span>
+          </button>
+          <p class="demo-disclaimer">
+            This is a portfolio demo. Submitting displays a temporary
+            confirmation only; reports are <strong>not saved or sent to a
+            municipality or emergency service.</strong>
+          </p>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-title">
+        <span class="about-icon" aria-hidden="true">🌍</span>
+        <div>
+          <p class="eyebrow">The idea behind RoadReady SA</p>
+          <h2 id="about-title">Better roads begin with looking out for each other.</h2>
+          <p>
+            RoadReady SA is a concept for a simple, welcoming way to flag
+            potholes across South Africa. The goal is to make it easier for
+            neighbours to share useful information and stay alert on the road.
+          </p>
+        </div>
       </section>
     </main>
 
     <footer>
-      <p>&copy; <span id="year">2026</span> Ntshiuwa</p>
+      <a class="brand footer-brand" href="#" aria-label="RoadReady SA home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>RoadReady <span class="brand-country">SA</span></span>
+      </a>
+      <p>A community idea for safer journeys. <span aria-hidden="true">💛</span></p>
     </footer>
   </body>
 </html>
