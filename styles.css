@@ -630,6 +630,119 @@ textarea:focus-visible {
   opacity: 1;
 }
 
+.location-map {
+  display: none;
+  margin-top: 0.65rem;
+  overflow: hidden;
+  border: 1px solid #d7ddd4;
+  border-radius: 0.85rem;
+  background: #edf4df;
+}
+
+.location-map.is-visible {
+  display: block;
+  animation: map-reveal 180ms ease-out;
+}
+
+.location-map-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-bottom: 1px solid #d7ddd4;
+  background: rgb(255 255 255 / 78%);
+  padding: 0.65rem 0.8rem;
+}
+
+.location-map-heading > span {
+  font-size: 1.35rem;
+}
+
+.location-map-heading strong {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.location-map-heading p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.sa-map {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  background:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 55%) 0 0.12rem, transparent 0.16rem),
+    linear-gradient(145deg, #dcead3, #eef5e5);
+  background-size: 1.1rem 1.1rem, auto;
+}
+
+.sa-map-country {
+  fill: #f7c84b;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.sa-map-border {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.sa-map-line {
+  fill: none;
+  stroke: rgb(32 39 47 / 38%);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.sa-lesotho {
+  fill: #80b58d;
+  stroke: #f8faf2;
+  stroke-width: 2;
+}
+
+.sa-map text {
+  fill: #59636e;
+  font-family: inherit;
+  font-size: 7px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+}
+
+.location-map-marker circle:first-child {
+  fill: rgb(198 40 40 / 25%);
+  stroke: var(--red-dark);
+  stroke-width: 2;
+}
+
+.location-map-marker circle:last-child {
+  fill: var(--red-dark);
+  stroke: var(--white);
+  stroke-width: 2;
+}
+
+.location-map-disclaimer {
+  margin: 0;
+  border-top: 1px solid #d7ddd4;
+  background: rgb(255 255 255 / 78%);
+  padding: 0.45rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+@keyframes map-reveal {
+  from { opacity: 0; transform: translateY(-0.25rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .submit-button {
   width: 100%;
   margin-top: 1.2rem;
@@ -1042,5 +1155,9 @@ footer p {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .location-map.is-visible {
+    animation: none;
   }
 }

@@ -12,7 +12,9 @@ simple, accessible, and safety-conscious.
 
 The published site is a front-end demonstration. Reports are stored in the
 current browser's local storage only. They are not transmitted, shared with
-other visitors, mapped, or routed to municipalities or emergency services.
+other visitors or routed to municipalities or emergency services. The report
+form includes an illustrative South Africa map preview for draft location text;
+it does not geocode or collect precise GPS coordinates.
 
 ## 2. Goals
 
@@ -45,6 +47,9 @@ user roles.
 ### 4.2 Demo report form
 
 - **FR-05:** Provide a required location field, limited to 120 characters.
+- **FR-05A:** Show an illustrative South Africa map while the location field is
+  focused or has draft text. Recognize common South African towns and provinces
+  for a coarse area marker, and clearly label the preview as non-exact.
 - **FR-06:** Require one severity selection: Small, Medium, or Large.
 - **FR-07:** Provide an optional details field, limited to 300 characters.
 - **FR-08:** Validate required fields before accepting a submission.
@@ -80,7 +85,8 @@ The following are **not implemented** and must not be implied by the prototype:
 
 - Server-side storage, synchronization across devices, or public report
   listings.
-- GPS coordinates, map display, photos, or route recommendations.
+- GPS coordinates, address geocoding, satellite imagery, photos, or route
+  recommendations.
 - Submission to a municipality, road agency, or emergency service.
 - Report review, verification, status tracking, notifications, or accounts.
 

@@ -140,6 +140,43 @@
             required
             maxlength="120"
           />
+          <div class="location-map" id="location-map" aria-label="South Africa location preview" aria-live="polite">
+            <div class="location-map-heading">
+              <span aria-hidden="true">🇿🇦</span>
+              <div>
+                <strong>South Africa location preview</strong>
+                <p id="location-map-status">Start typing a town or province</p>
+              </div>
+            </div>
+            <svg
+              class="sa-map"
+              viewBox="0 0 360 260"
+              role="img"
+              aria-label="Illustrative map of South Africa"
+            >
+              <path
+                class="sa-map-country"
+                d="M78 28L166 22L203 30L232 51L264 58L288 84L305 120L296 151L306 172L280 188L255 216L220 236L181 246L137 232L105 210L82 181L57 150L55 112L67 82Z"
+              />
+              <path class="sa-map-border" d="M78 28L166 22L203 30L232 51L264 58L288 84L305 120L296 151L306 172L280 188L255 216L220 236L181 246L137 232L105 210L82 181L57 150L55 112L67 82Z" />
+              <path class="sa-map-line" d="M67 82L112 96L150 88L203 30M112 96L105 210M150 88L181 246M203 30L232 51L264 58M150 88L232 51M112 96L137 232M232 51L250 128L306 172M150 88L250 128M250 128L255 216" />
+              <ellipse class="sa-lesotho" cx="213" cy="171" rx="17" ry="12" />
+              <text x="132" y="69">NORTH WEST</text>
+              <text x="190" y="71">LIMPOPO</text>
+              <text x="176" y="112">GAUTENG</text>
+              <text x="224" y="121">MPUMALANGA</text>
+              <text x="140" y="151">FREE STATE</text>
+              <text x="74" y="149">NORTHERN CAPE</text>
+              <text x="95" y="205">WESTERN CAPE</text>
+              <text x="226" y="193">KZN</text>
+              <text x="196" y="220">EASTERN CAPE</text>
+              <g id="location-map-marker" class="location-map-marker" transform="translate(181 133)">
+                <circle r="10"></circle>
+                <circle r="3"></circle>
+              </g>
+            </svg>
+            <p class="location-map-disclaimer">Illustrative only — not an exact address or GPS location.</p>
+          </div>
 
           <label for="severity">How serious does it look? <span aria-hidden="true">*</span></label>
           <select id="severity" name="severity" required>

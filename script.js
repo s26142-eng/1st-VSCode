@@ -14,6 +14,10 @@ const welcomeTitle = document.querySelector("#welcome-title");
 const welcomeMessage = document.querySelector("#welcome-message");
 const welcomeDate = document.querySelector("#welcome-date");
 const welcomeTime = document.querySelector("#welcome-time");
+const locationInput = document.querySelector("#location");
+const locationMap = document.querySelector("#location-map");
+const locationMapStatus = document.querySelector("#location-map-status");
+const locationMapMarker = document.querySelector("#location-map-marker");
 
 const dateFormatter = new Intl.DateTimeFormat("en-ZA", {
   weekday: "long",
@@ -58,6 +62,50 @@ welcomeForm.addEventListener("submit", (event) => {
 
   welcomeTitle.textContent = `Welcome, ${name}!`;
   welcomeMessage.textContent = `Have a safer journey, ${name}. Your name is not saved.`;
+});
+
+const LOCATION_AREAS = [
+  { matches: ["cape town", "western cape", "paarl", "stellenbosch", "george"], x: 112, y: 201, label: "Western Cape area" },
+  { matches: ["pretoria", "tshwane", "gauteng", "johannesburg", "soweto", "benoni", "boksburg", "centurion"], x: 181, y: 133, label: "Gauteng area" },
+  { matches: ["durban", "kwazulu", "kzn", "pietermaritzburg", "umhlanga"], x: 263, y: 178, label: "KwaZulu-Natal area" },
+  { matches: ["bloemfontein", "free state", "mangaung", "welkom"], x: 170, y: 167, label: "Free State area" },
+  { matches: ["polokwane", "limpopo"], x: 212, y: 70, label: "Limpopo area" },
+  { matches: ["nelspruit", "mbombela", "mpumalanga"], x: 241, y: 112, label: "Mpumalanga area" },
+  { matches: ["kimberley", "northern cape", "upington"], x: 145, y: 169, label: "Northern Cape area" },
+  { matches: ["mahikeng", "mafikeng", "north west", "rustenburg", "potchefstroom"], x: 142, y: 128, label: "North West area" },
+  { matches: ["port elizabeth", "gqeberha", "east london", "eastern cape"], x: 205, y: 224, label: "Eastern Cape area" },
+];
+
+function updateLocationPreview() {
+  const location = locationInput.value.trim();
+  locationMap.classList.toggle("is-visible", locationInput === document.activeElement || location.length > 0);
+
+  if (!location) {
+    locationMapStatus.textContent = "Start typing a town or province";
+    locationMapMarker.setAttribute("transform", "translate(181 133)");
+    return;
+  }
+
+  const normalizedLocation = location.toLowerCase();
+  const area = LOCATION_AREAS.find((candidate) =>
+    candidate.matches.some((match) => normalizedLocation.includes(match)),
+  );
+
+  if (area) {
+    locationMapStatus.textContent = `Approximate ${area.label}: ${location}`;
+    locationMapMarker.setAttribute("transform", `translate(${area.x} ${area.y})`);
+  } else {
+    locationMapStatus.textContent = `Draft: ${location}`;
+    locationMapMarker.setAttribute("transform", "translate(181 133)");
+  }
+}
+
+locationInput.addEventListener("focus", updateLocationPreview);
+locationInput.addEventListener("input", updateLocationPreview);
+locationInput.addEventListener("blur", () => {
+  if (!locationInput.value.trim()) {
+    locationMap.classList.remove("is-visible");
+  }
 });
 
 function isSavedReport(report) {
@@ -183,6 +231,9 @@ reportForm.addEventListener("submit", (event) => {
     formMessage.textContent =
       `Report saved in this browser for ${location}. It has not been shared.`;
     reportForm.reset();
+    locationMap.classList.remove("is-visible");
+    locationMapStatus.textContent = "Start typing a town or province";
+    locationMapMarker.setAttribute("transform", "translate(181 133)");
   } catch (error) {
     console.error("Could not save report in browser storage.", error);
     formMessage.textContent =
