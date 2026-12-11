@@ -18,6 +18,8 @@ it does not geocode typed addresses. Visitors can optionally request browser
 GPS permission to add coordinates to a report; coordinates are stored only in
 that browser with the report. The Department of Roads and Transport heading
 and AI assistant are an independent draft concept, not a government service.
+The design also includes historical, openly licensed road-damage photos with
+visible attribution; they do not represent current road conditions.
 
 ## 2. Goals
 
@@ -46,6 +48,9 @@ user roles.
 - **FR-03:** Provide navigation links to the explanatory and report sections.
 - **FR-04:** Include a safety reminder not to report while driving or near
   traffic.
+- **FR-24:** Show real, historical road-damage photographs as
+  illustrative examples, with photographer, source, and license attribution.
+  Make clear that they are not current reports or road conditions.
 
 ### 4.2 Demo report form
 
@@ -82,6 +87,14 @@ user roles.
 - **FR-21:** Explain that the assistant is unavailable until its Worker is
   deployed and configured. Rate-limit requests and show errors without
   claiming successful replies when the provider fails.
+- **FR-22:** Let visitors dictate a question with browser speech recognition
+  when supported. Require the visitor to review and submit the transcript;
+  offer typed input as a fallback and explain that browser speech services may
+  process audio.
+- **FR-23:** Let visitors request assistant text replies in South Africa's 11
+  spoken official languages. Include South African Sign Language (SASL) in the
+  language list but identify signed video responses as unavailable in this
+  text-based draft. Voice recognition support varies by browser and language.
 
 ### 4.3 Personalized welcome
 
@@ -105,7 +118,8 @@ The following are **not implemented** and must not be implied by the prototype:
 
 - Server-side storage, synchronization across devices, or public report
   listings.
-- Address geocoding, satellite imagery, photos, or route recommendations.
+- Address geocoding, satellite imagery, or route recommendations.
+- Visitor-submitted report photos or report-image uploads.
 - Submission to a municipality, road agency, or emergency service.
 - Report review, verification, status tracking, notifications, or accounts.
 - An already deployed or government-operated AI assistant.
@@ -140,6 +154,12 @@ device may be able to view it. Visitors can clear all locally saved reports.
   indicators.
 - Support keyboard navigation, visible focus, semantic headings, and screen
   reader announcements for form feedback.
+- Provide voice input as an optional alternative to typing, with permission
+  errors and unsupported-browser states clearly explained.
+- Offer language selection for assistant replies and disclose that SASL video
+  responses are not implemented.
+- Provide descriptive alternative text and visible source/license credits for
+  the illustrative road photographs.
 - Respect reduced-motion preferences.
 - Adapt the layout for mobile and desktop screens without horizontal overflow.
 - Use high-contrast text and controls, and do not rely on colour alone to explain
@@ -160,36 +180,41 @@ device may be able to view it. Visitors can clear all locally saved reports.
 - Keep the OpenAI API key in a Cloudflare Worker secret, never in page source.
 - Tell visitors that assistant prompts are sent to OpenAI; discourage entering
   personal information, exact locations, or report details.
+- Disclose that browser speech recognition may process audio through the
+  browser's speech service. Send only the reviewed text transcript to OpenAI
+  after the visitor submits the question.
 - Treat the Worker rate limit as an abuse and cost safeguard, not a strict
   guarantee. Configure an OpenAI project budget and monitor usage.
 - A future service that stores or forwards reports must document retention,
   access controls, consent, abuse handling, and the receiving organization.
 
-  ## 12. AI assistant draft integration
+## 8. AI assistant draft integration
 
-  The browser UI is in `index.html` and `script.js`. The API proxy is in
-  `worker.mjs`, with Cloudflare configuration in `wrangler.toml`. The proxy sends
-  only the visitor's assistant conversation to OpenAI, uses `store: false`, caps
-  input/output, and applies a Cloudflare rate limit of five requests per minute
-  per client IP. Cloudflare's simple rate limiter is approximate, so it is not a
-  strict spending cap.
+The browser UI is in `index.html` and `script.js`. The API proxy is in
+`worker.mjs`, with Cloudflare configuration in `wrangler.toml`. The proxy sends
+only the visitor's submitted assistant conversation and selected language to
+OpenAI, uses `store: false`, caps input/output, and applies a Cloudflare rate
+limit of five requests per minute per client IP. Cloudflare's simple rate
+limiter is approximate, so it is not a strict spending cap. Optional voice
+dictation uses the browser's speech recognition and requires the visitor to
+submit the resulting text before it is sent to OpenAI.
 
-  The assistant is not live until configured and deployed:
+The assistant is not live until configured and deployed:
 
-  1. Use Wrangler 4.36.0 or later and authenticate to the Cloudflare account.
-  2. Deploy with `npx wrangler deploy` to create the Worker.
-  3. Set its secret with `npx wrangler secret put OPENAI_API_KEY`.
-  4. Copy the deployed Worker URL and set the `assistant-endpoint` meta tag in
-     `index.html` to `https://<worker-host>/api/assistant`.
-  5. Confirm `ALLOWED_ORIGINS` in `wrangler.toml` matches the site's actual
-     origin, and use an OpenAI project budget to control cost.
+1. Use Wrangler 4.36.0 or later and authenticate to the Cloudflare account.
+2. Deploy with `npx wrangler deploy` to create the Worker.
+3. Set its secret with `npx wrangler secret put OPENAI_API_KEY`.
+4. Copy the deployed Worker URL and set the `assistant-endpoint` meta tag in
+   `index.html` to `https://<worker-host>/api/assistant`.
+5. Confirm `ALLOWED_ORIGINS` in `wrangler.toml` matches the site's actual
+   origin, and use an OpenAI project budget to control cost.
 
-  Do not commit API keys. The deployment origin is currently configured for the
-  GitHub Pages site; add a local origin only when testing locally, then remove it
-  before deployment. Users must be told that questions are sent to OpenAI and
-  should not include personal or precise location information.
+Do not commit API keys. The deployment origin is currently configured for the
+GitHub Pages site; add a local origin only when testing locally, then remove it
+before deployment. Users must be told that questions are sent to OpenAI and
+should not include personal or precise location information.
 
-## 8. Acceptance criteria
+## 9. Acceptance criteria
 
 - A visitor can navigate to the how-it-works and report sections.
 - Submitting the form without a location or severity is blocked by browser
@@ -207,10 +232,12 @@ device may be able to view it. Visitors can clear all locally saved reports.
   the name.
 - The displayed Mangaung number is labeled unverified and is not presented as
   an emergency or official reporting channel.
+- The road-photo gallery loads its licensed example images and shows their
+  photographer, source, and license attribution.
 - The page is usable at narrow mobile widths and with keyboard navigation.
 - The site and its assets can be served as a static GitHub Pages site.
 
-## 9. W03 implementation and local test
+## 10. W03 implementation and local test
 
 The W03 browser-local reporting flow is implemented. Local browser testing
 verified that a report can be saved, remains available after reloading the page,
@@ -218,7 +245,7 @@ and can be cleared after confirmation. Required location validation, the
 50-report storage limit, the five-report display limit, and the mobile layout
 were also checked.
 
-## 10. W04 deployment status and current limitations
+## 11. W04 deployment status and current limitations
 
 - **Status:** Deployed successfully to GitHub Pages on 3 December 2026.
 - **Deployment branch:** `main`
@@ -231,8 +258,26 @@ backend required for a live municipal reporting service. Reports currently
 remain in each visitor's browser and are not submitted to an authority. The
 page displays only a demo call-centre number, clearly marked as unverified.
 
-## 11. W05 documentation saved
+## 12. W05 documentation saved
 
 This specification is saved as `SPECIFICATION.md` in the repository root and
 version-controlled on `main`. It records the prototype requirements, privacy
 and safety boundaries, W03 local test results, and W04 deployment status.
+
+## 13. Road-photo sources and licenses
+
+The local files in `images/` are resized display copies. The gallery links to
+each original and its license:
+
+- `images/a-hole-in-road.jpg`: “A hole in road,” by Amit.pratap1988,
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/),
+  [source page](https://commons.wikimedia.org/wiki/File:A_hole_in_road.jpg).
+- `images/big-pothole-road.jpg`: “Big hol,” by Edward Middleton,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+  [source page](https://commons.wikimedia.org/wiki/File:Big_hol.jpg).
+- `images/road-pothole-repairs.jpg`: “Better off than on,” by Edward
+  Middleton, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+  [source page](https://commons.wikimedia.org/wiki/File:Better_off_than_on.jpg).
+
+These are historical examples. They are not live hazard reports or evidence
+about current road conditions.

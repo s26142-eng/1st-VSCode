@@ -22,6 +22,10 @@ const assistantInput = document.querySelector("#assistant-input");
 const assistantMessages = document.querySelector("#assistant-messages");
 const assistantStatus = document.querySelector("#assistant-status");
 const assistantSubmitButton = assistantForm.querySelector('button[type="submit"]');
+const assistantLanguageSelect = document.querySelector("#assistant-language");
+const voiceButton = document.querySelector("#assistant-voice");
+const voiceButtonLabel = document.querySelector("#assistant-voice-label");
+const voiceStatus = document.querySelector("#voice-status");
 const locationInput = document.querySelector("#location");
 const locationMap = document.querySelector("#location-map");
 const locationMapStatus = document.querySelector("#location-map-status");
@@ -42,9 +46,98 @@ const timeFormatter = new Intl.DateTimeFormat("en-ZA", {
   hourCycle: "h23",
 });
 const assistantConversation = [];
+const RESPONSE_LANGUAGES = Object.freeze({
+  "en-ZA": "English",
+  "af-ZA": "Afrikaans",
+  "nr-ZA": "isiNdebele",
+  "xh-ZA": "isiXhosa",
+  "zu-ZA": "isiZulu",
+  "nso-ZA": "Sepedi",
+  "st-ZA": "Sesotho",
+  "tn-ZA": "Setswana",
+  "ss-ZA": "siSwati",
+  "ve-ZA": "Tshivenda",
+  "ts-ZA": "Xitsonga",
+});
+const SpeechRecognitionConstructor =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRecognition = null;
+let speechErrorMessage = "";
 
 if (assistantEndpoint) {
   assistantStatus.textContent = "Assistant endpoint configured. Ask a question.";
+}
+
+if (!SpeechRecognitionConstructor) {
+  voiceButton.disabled = true;
+  voiceButtonLabel.textContent = "Voice input unavailable";
+  voiceStatus.textContent =
+    "This browser does not support speech recognition. You can still type a question.";
+} else {
+  voiceButton.addEventListener("click", () => {
+    if (activeRecognition) {
+      activeRecognition.stop();
+      return;
+    }
+
+    const recognition = new SpeechRecognitionConstructor();
+    recognition.lang = assistantLanguageSelect.value;
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    activeRecognition = recognition;
+    speechErrorMessage = "";
+    assistantLanguageSelect.disabled = true;
+    voiceButton.setAttribute("aria-pressed", "true");
+    voiceButtonLabel.textContent = "Stop listening";
+    voiceStatus.textContent = `Listening in ${RESPONSE_LANGUAGES[recognition.lang]}. Speak your question.`;
+
+    recognition.onresult = (event) => {
+      assistantInput.value = Array.from(event.results, (result) =>
+        result[0]?.transcript.trim() ?? "",
+      )
+        .filter(Boolean)
+        .join(" ");
+    };
+
+    recognition.onerror = (event) => {
+      const errorMessages = {
+        "not-allowed": "Microphone permission was denied. Allow it in your browser settings or type a question.",
+        "service-not-allowed": "Your browser's speech service is unavailable. Try typing your question.",
+        "no-speech": "No speech was detected. Try again or type your question.",
+        network: "Speech recognition needs a network connection. Try again or type your question.",
+        "audio-capture": "No microphone was found. Connect one or type your question.",
+        aborted: "Voice input was stopped.",
+      };
+      speechErrorMessage =
+        errorMessages[event.error] ??
+        "Voice input could not start. Try again or type your question.";
+      voiceStatus.textContent = speechErrorMessage;
+    };
+
+    recognition.onend = () => {
+      activeRecognition = null;
+      assistantLanguageSelect.disabled = false;
+      voiceButton.setAttribute("aria-pressed", "false");
+      voiceButtonLabel.textContent = "Speak question";
+
+      if (speechErrorMessage) return;
+      voiceStatus.textContent = assistantInput.value.trim()
+        ? "Speech added to your question. Review it, then select Ask assistant."
+        : "No speech was detected. Try again or type your question.";
+    };
+
+    try {
+      recognition.start();
+    } catch (error) {
+      console.error("Could not start browser speech recognition.", error);
+      activeRecognition = null;
+      assistantLanguageSelect.disabled = false;
+      voiceButton.setAttribute("aria-pressed", "false");
+      voiceButtonLabel.textContent = "Speak question";
+      voiceStatus.textContent =
+        "Voice input could not start. Check microphone permission or type your question.";
+    }
+  });
 }
 
 function appendAssistantMessage(role, text) {
@@ -72,6 +165,13 @@ function appendAssistantMessage(role, text) {
 assistantForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
+  if (activeRecognition) {
+    assistantStatus.textContent =
+      "Wait for voice input to finish before sending your question.";
+    activeRecognition.stop();
+    return;
+  }
+
   const question = assistantInput.value.trim();
   if (!question) return;
 
@@ -95,6 +195,7 @@ assistantForm.addEventListener("submit", async (event) => {
           ...assistantConversation.slice(-8),
           { role: "user", content: question },
         ],
+        language: assistantLanguageSelect.value,
       }),
     });
     const result = await response.json();

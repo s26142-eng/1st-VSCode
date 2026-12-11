@@ -1,6 +1,19 @@
 const MAX_BODY_BYTES = 32_768;
 const MAX_MESSAGES = 9;
 const MAX_MESSAGE_LENGTH = 1_000;
+const RESPONSE_LANGUAGES = Object.freeze({
+  "en-ZA": "English",
+  "af-ZA": "Afrikaans",
+  "nr-ZA": "isiNdebele",
+  "xh-ZA": "isiXhosa",
+  "zu-ZA": "isiZulu",
+  "nso-ZA": "Sepedi",
+  "st-ZA": "Sesotho",
+  "tn-ZA": "Setswana",
+  "ss-ZA": "siSwati",
+  "ve-ZA": "Tshivenda",
+  "ts-ZA": "Xitsonga",
+});
 
 const ASSISTANT_INSTRUCTIONS = [
   "You are the RoadReady SA concept assistant, a general-information helper for road safety and using this pothole-reporting demo in South Africa.",
@@ -181,6 +194,14 @@ export default {
       return jsonResponse({ error: "Provide up to nine valid conversation messages ending with a question." }, 400, origin, env);
     }
 
+    const language = payload.language ?? "en-ZA";
+    if (
+      typeof language !== "string" ||
+      !Object.hasOwn(RESPONSE_LANGUAGES, language)
+    ) {
+      return jsonResponse({ error: "Choose one of the supported South African spoken languages." }, 400, origin, env);
+    }
+
     let providerResponse;
     try {
       providerResponse = await fetch("https://api.openai.com/v1/responses", {
@@ -191,7 +212,7 @@ export default {
         },
         body: JSON.stringify({
           model: env.OPENAI_MODEL || "gpt-4.1-mini",
-          instructions: ASSISTANT_INSTRUCTIONS,
+          instructions: `${ASSISTANT_INSTRUCTIONS} Respond in ${RESPONSE_LANGUAGES[language]}. Use simple, natural language.`,
           input: payload.messages,
           max_output_tokens: 300,
           store: false,
