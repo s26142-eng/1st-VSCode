@@ -14,7 +14,10 @@ The published site is a front-end demonstration. Reports are stored in the
 current browser's local storage only. They are not transmitted, shared with
 other visitors or routed to municipalities or emergency services. The report
 form includes an illustrative South Africa map preview for draft location text;
-it does not geocode or collect precise GPS coordinates.
+it does not geocode typed addresses. Visitors can optionally request browser
+GPS permission to add coordinates to a report; coordinates are stored only in
+that browser with the report. The Department of Roads and Transport heading
+and AI assistant are an independent draft concept, not a government service.
 
 ## 2. Goals
 
@@ -50,6 +53,14 @@ user roles.
 - **FR-05A:** Show an illustrative South Africa map while the location field is
   focused or has draft text. Recognize common South African towns and provinces
   for a coarse area marker, and clearly label the preview as non-exact.
+- **FR-05B:** Offer local South African town and city suggestions after at least
+  three typed characters. Visitors can still enter a road or landmark that is
+  not in the suggestion list. Suggestions are built in and do not use an
+  external search service.
+- **FR-05C:** Offer an explicit GPS action that requests the browser's
+  permission, fills the location field with coordinates, and saves them only
+  if the visitor submits the report. Explain the local storage behavior and
+  provide feedback when permission or location lookup fails.
 - **FR-06:** Require one severity selection: Small, Medium, or Large.
 - **FR-07:** Provide an optional details field, limited to 300 characters.
 - **FR-08:** Validate required fields before accepting a submission.
@@ -62,6 +73,15 @@ user roles.
   the current browser.
 - **FR-13:** State prominently that reports remain on this browser and are not
   sent or shared.
+- **FR-19:** Clearly label the Department of Roads and Transport presentation
+  as an independent concept draft and not an official government service.
+- **FR-20:** Provide an AI assistant for general road-safety and demo-use
+  questions. Disclose that prompts are sent to OpenAI through a Cloudflare
+  Worker, keep the API key server-side, and do not forward report records or
+  GPS coordinates automatically.
+- **FR-21:** Explain that the assistant is unavailable until its Worker is
+  deployed and configured. Rate-limit requests and show errors without
+  claiming successful replies when the provider fails.
 
 ### 4.3 Personalized welcome
 
@@ -85,10 +105,10 @@ The following are **not implemented** and must not be implied by the prototype:
 
 - Server-side storage, synchronization across devices, or public report
   listings.
-- GPS coordinates, address geocoding, satellite imagery, photos, or route
-  recommendations.
+- Address geocoding, satellite imagery, photos, or route recommendations.
 - Submission to a municipality, road agency, or emergency service.
 - Report review, verification, status tracking, notifications, or accounts.
+- An already deployed or government-operated AI assistant.
 
 Any production implementation must identify and integrate an appropriate
 receiving authority or service before describing reports as delivered.
@@ -103,9 +123,11 @@ The demo form collects only:
 | Severity | Required | Small, Medium, or Large |
 | Additional details | Optional | Text, up to 300 characters |
 
-The prototype does not request a name, email address, phone number, or precise
-GPS location. Submitted report fields and a submission timestamp are persisted
-in the browser's local storage, with a maximum of 50 reports. This data is not
+The prototype does not request a name, email address, or phone number. Precise
+GPS coordinates are collected only after the visitor selects the GPS action
+and grants browser permission; typed locations remain an alternative.
+Submitted report fields and a submission timestamp are persisted in the
+browser's local storage, with a maximum of 50 reports. This data is not
 transmitted by the page; anyone with access to the same browser profile or
 device may be able to view it. Visitors can clear all locally saved reports.
 
@@ -126,7 +148,8 @@ device may be able to view it. Visitors can clear all locally saved reports.
 ## 7. Safety, privacy, and reliability
 
 - Remind people to report only when safely parked or away from traffic.
-- Do not collect unnecessary personal or precise location data.
+- Do not collect unnecessary personal data. Request precise GPS coordinates
+  only after a visitor actively chooses the GPS action and grants permission.
 - Explain that report data is saved locally and may be visible to others with
   access to the same browser profile or device.
 - Keep the optional welcome name in page memory only; do not store or transmit
@@ -134,8 +157,37 @@ device may be able to view it. Visitors can clear all locally saved reports.
 - Label unverified contact details as demo information and do not imply that
   they reach municipal services.
 - Do not claim that a report has been delivered, verified, or acted upon.
+- Keep the OpenAI API key in a Cloudflare Worker secret, never in page source.
+- Tell visitors that assistant prompts are sent to OpenAI; discourage entering
+  personal information, exact locations, or report details.
+- Treat the Worker rate limit as an abuse and cost safeguard, not a strict
+  guarantee. Configure an OpenAI project budget and monitor usage.
 - A future service that stores or forwards reports must document retention,
   access controls, consent, abuse handling, and the receiving organization.
+
+  ## 12. AI assistant draft integration
+
+  The browser UI is in `index.html` and `script.js`. The API proxy is in
+  `worker.mjs`, with Cloudflare configuration in `wrangler.toml`. The proxy sends
+  only the visitor's assistant conversation to OpenAI, uses `store: false`, caps
+  input/output, and applies a Cloudflare rate limit of five requests per minute
+  per client IP. Cloudflare's simple rate limiter is approximate, so it is not a
+  strict spending cap.
+
+  The assistant is not live until configured and deployed:
+
+  1. Use Wrangler 4.36.0 or later and authenticate to the Cloudflare account.
+  2. Deploy with `npx wrangler deploy` to create the Worker.
+  3. Set its secret with `npx wrangler secret put OPENAI_API_KEY`.
+  4. Copy the deployed Worker URL and set the `assistant-endpoint` meta tag in
+     `index.html` to `https://<worker-host>/api/assistant`.
+  5. Confirm `ALLOWED_ORIGINS` in `wrangler.toml` matches the site's actual
+     origin, and use an OpenAI project budget to control cost.
+
+  Do not commit API keys. The deployment origin is currently configured for the
+  GitHub Pages site; add a local origin only when testing locally, then remove it
+  before deployment. Users must be told that questions are sent to OpenAI and
+  should not include personal or precise location information.
 
 ## 8. Acceptance criteria
 

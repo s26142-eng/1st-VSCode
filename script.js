@@ -14,10 +14,20 @@ const welcomeTitle = document.querySelector("#welcome-title");
 const welcomeMessage = document.querySelector("#welcome-message");
 const welcomeDate = document.querySelector("#welcome-date");
 const welcomeTime = document.querySelector("#welcome-time");
+const assistantEndpoint = document
+  .querySelector('meta[name="assistant-endpoint"]')
+  ?.content.trim();
+const assistantForm = document.querySelector("#assistant-form");
+const assistantInput = document.querySelector("#assistant-input");
+const assistantMessages = document.querySelector("#assistant-messages");
+const assistantStatus = document.querySelector("#assistant-status");
+const assistantSubmitButton = assistantForm.querySelector('button[type="submit"]');
 const locationInput = document.querySelector("#location");
 const locationMap = document.querySelector("#location-map");
 const locationMapStatus = document.querySelector("#location-map-status");
 const locationMapMarker = document.querySelector("#location-map-marker");
+const locationSuggestions = document.querySelector("#location-suggestions");
+const gpsLocationButton = document.querySelector("#use-gps-location");
 
 const dateFormatter = new Intl.DateTimeFormat("en-ZA", {
   weekday: "long",
@@ -30,6 +40,102 @@ const timeFormatter = new Intl.DateTimeFormat("en-ZA", {
   minute: "2-digit",
   second: "2-digit",
   hourCycle: "h23",
+});
+const assistantConversation = [];
+
+if (assistantEndpoint) {
+  assistantStatus.textContent = "Assistant endpoint configured. Ask a question.";
+}
+
+function appendAssistantMessage(role, text) {
+  const message = document.createElement("li");
+  message.className =
+    role === "user"
+      ? "assistant-message assistant-message-user"
+      : "assistant-message assistant-message-bot";
+
+  const speaker = document.createElement("span");
+  speaker.className = "assistant-speaker";
+  speaker.textContent = role === "user" ? "You" : "RoadReady assistant";
+
+  const content = document.createElement("p");
+  content.textContent = text;
+  message.append(speaker, content);
+  assistantMessages.append(message);
+
+  while (assistantMessages.children.length > 13) {
+    assistantMessages.firstElementChild.remove();
+  }
+  assistantMessages.scrollTop = assistantMessages.scrollHeight;
+}
+
+assistantForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const question = assistantInput.value.trim();
+  if (!question) return;
+
+  if (!assistantEndpoint) {
+    assistantStatus.textContent =
+      "The assistant is not connected yet. Deploy the Cloudflare Worker and set its endpoint in the page configuration.";
+    return;
+  }
+
+  appendAssistantMessage("user", question);
+  assistantForm.setAttribute("aria-busy", "true");
+  assistantSubmitButton.disabled = true;
+  assistantStatus.textContent = "Getting a reply…";
+
+  try {
+    const response = await fetch(assistantEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [
+          ...assistantConversation.slice(-8),
+          { role: "user", content: question },
+        ],
+      }),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      assistantStatus.textContent =
+        response.status === 429
+          ? "Too many questions just now. Please wait a minute and try again."
+          : typeof result.error === "string"
+            ? result.error
+            : "The assistant could not answer right now. Please try again.";
+      return;
+    }
+
+    if (typeof result.answer !== "string" || !result.answer.trim()) {
+      console.error("The assistant endpoint returned no answer text.");
+      assistantStatus.textContent =
+        "The assistant returned an empty reply. Please try again.";
+      return;
+    }
+
+    const answer = result.answer.trim();
+    assistantConversation.push(
+      { role: "user", content: question },
+      { role: "assistant", content: answer },
+    );
+    if (assistantConversation.length > 8) {
+      assistantConversation.splice(0, assistantConversation.length - 8);
+    }
+    appendAssistantMessage("assistant", answer);
+    assistantInput.value = "";
+    assistantStatus.textContent =
+      "Reply received. Verify important information with an official source.";
+  } catch (error) {
+    console.error("Could not reach the RoadReady assistant endpoint.", error);
+    assistantStatus.textContent =
+      "Could not reach the assistant service. Check the connection and endpoint, then try again.";
+  } finally {
+    assistantForm.removeAttribute("aria-busy");
+    assistantSubmitButton.disabled = false;
+  }
 });
 
 function updateWelcomeClock() {
@@ -64,17 +170,34 @@ welcomeForm.addEventListener("submit", (event) => {
   welcomeMessage.textContent = `Have a safer journey, ${name}. Your name is not saved.`;
 });
 
-const LOCATION_AREAS = [
-  { matches: ["cape town", "western cape", "paarl", "stellenbosch", "george"], x: 112, y: 201, label: "Western Cape area" },
-  { matches: ["pretoria", "tshwane", "gauteng", "johannesburg", "soweto", "benoni", "boksburg", "centurion"], x: 181, y: 133, label: "Gauteng area" },
-  { matches: ["durban", "kwazulu", "kzn", "pietermaritzburg", "umhlanga"], x: 263, y: 178, label: "KwaZulu-Natal area" },
-  { matches: ["bloemfontein", "free state", "mangaung", "welkom"], x: 170, y: 167, label: "Free State area" },
-  { matches: ["polokwane", "limpopo"], x: 212, y: 70, label: "Limpopo area" },
-  { matches: ["nelspruit", "mbombela", "mpumalanga"], x: 241, y: 112, label: "Mpumalanga area" },
-  { matches: ["kimberley", "northern cape", "upington"], x: 145, y: 169, label: "Northern Cape area" },
-  { matches: ["mahikeng", "mafikeng", "north west", "rustenburg", "potchefstroom"], x: 142, y: 128, label: "North West area" },
-  { matches: ["port elizabeth", "gqeberha", "east london", "eastern cape"], x: 205, y: 224, label: "Eastern Cape area" },
+const LOCATION_PLACES = [
+  { name: "Bloemfontein", province: "Free State", x: 170, y: 167, aliases: ["mangaung"] },
+  { name: "Cape Town", province: "Western Cape", x: 112, y: 201 },
+  { name: "Durban", province: "KwaZulu-Natal", x: 263, y: 178, aliases: ["kwazulu", "kzn"] },
+  { name: "East London", province: "Eastern Cape", x: 220, y: 218 },
+  { name: "George", province: "Western Cape", x: 155, y: 211 },
+  { name: "Gqeberha", province: "Eastern Cape", x: 205, y: 224, aliases: ["port elizabeth"] },
+  { name: "Johannesburg", province: "Gauteng", x: 181, y: 133 },
+  { name: "Kimberley", province: "Northern Cape", x: 145, y: 169 },
+  { name: "Mahikeng", province: "North West", x: 142, y: 128, aliases: ["mafikeng"] },
+  { name: "Mbombela", province: "Mpumalanga", x: 241, y: 112, aliases: ["nelspruit"] },
+  { name: "Pietermaritzburg", province: "KwaZulu-Natal", x: 250, y: 162 },
+  { name: "Polokwane", province: "Limpopo", x: 212, y: 70 },
+  { name: "Pretoria", province: "Gauteng", x: 186, y: 126, aliases: ["tshwane"] },
+  { name: "Rustenburg", province: "North West", x: 155, y: 125 },
+  { name: "Soweto", province: "Gauteng", x: 175, y: 138 },
+  { name: "Stellenbosch", province: "Western Cape", x: 116, y: 194 },
+  { name: "Upington", province: "Northern Cape", x: 105, y: 125 },
+  { name: "Welkom", province: "Free State", x: 161, y: 158 },
+  { name: "Paarl", province: "Western Cape", x: 115, y: 190 },
+  { name: "Potchefstroom", province: "North West", x: 158, y: 139 },
+  { name: "Benoni", province: "Gauteng", x: 190, y: 133 },
+  { name: "Boksburg", province: "Gauteng", x: 186, y: 137 },
+  { name: "Centurion", province: "Gauteng", x: 180, y: 127 },
+  { name: "Umhlanga", province: "KwaZulu-Natal", x: 265, y: 173 },
 ];
+const MIN_LOCATION_SEARCH_LENGTH = 3;
+let activeSuggestionIndex = -1;
 
 function updateLocationPreview() {
   const location = locationInput.value.trim();
@@ -83,29 +206,172 @@ function updateLocationPreview() {
   if (!location) {
     locationMapStatus.textContent = "Start typing a town or province";
     locationMapMarker.setAttribute("transform", "translate(181 133)");
+    locationMapMarker.style.display = "";
     return;
   }
 
+  const coordinates = location.match(/^GPS:\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/i);
+  if (coordinates) {
+    const latitude = Number(coordinates[1]);
+    const longitude = Number(coordinates[2]);
+    const isInSouthAfrica =
+      latitude >= -35.1 && latitude <= -22 && longitude >= 16 && longitude <= 33;
+    locationMapStatus.textContent = isInSouthAfrica
+      ? "GPS location captured — approximate map position"
+      : "GPS coordinates captured — outside the South Africa map view";
+    locationMapMarker.style.display = isInSouthAfrica ? "" : "none";
+    if (isInSouthAfrica) {
+      locationMapMarker.setAttribute("transform", getMapPosition(latitude, longitude));
+    }
+    return;
+  }
+
+  locationMapMarker.style.display = "";
   const normalizedLocation = location.toLowerCase();
-  const area = LOCATION_AREAS.find((candidate) =>
-    candidate.matches.some((match) => normalizedLocation.includes(match)),
+  const place = LOCATION_PLACES.find((candidate) =>
+    [candidate.name, candidate.province, ...(candidate.aliases ?? [])].some((match) =>
+      normalizedLocation.includes(match.toLowerCase()),
+    ),
   );
 
-  if (area) {
-    locationMapStatus.textContent = `Approximate ${area.label}: ${location}`;
-    locationMapMarker.setAttribute("transform", `translate(${area.x} ${area.y})`);
+  if (place) {
+    locationMapStatus.textContent = `Approximate ${place.province} area: ${location}`;
+    locationMapMarker.setAttribute("transform", `translate(${place.x} ${place.y})`);
   } else {
     locationMapStatus.textContent = `Draft: ${location}`;
     locationMapMarker.setAttribute("transform", "translate(181 133)");
   }
 }
 
+function getMapPosition(latitude, longitude) {
+  const x = Math.min(305, Math.max(55, 55 + ((longitude - 16) / 17) * 250));
+  const y = Math.min(246, Math.max(22, 22 + ((-latitude - 22) / 13) * 224));
+  return `translate(${x} ${y})`;
+}
+
+function closeLocationSuggestions() {
+  locationSuggestions.hidden = true;
+  locationInput.setAttribute("aria-expanded", "false");
+  locationInput.removeAttribute("aria-activedescendant");
+  activeSuggestionIndex = -1;
+}
+
+function selectLocationSuggestion(place) {
+  locationInput.value = `${place.name}, ${place.province}`;
+  closeLocationSuggestions();
+  updateLocationPreview();
+  locationInput.focus();
+}
+
+function renderLocationSuggestions() {
+  const query = locationInput.value.trim().toLowerCase();
+  locationSuggestions.replaceChildren();
+  activeSuggestionIndex = -1;
+
+  if (query.length < MIN_LOCATION_SEARCH_LENGTH) {
+    closeLocationSuggestions();
+    return;
+  }
+
+  const matches = LOCATION_PLACES.filter((place) =>
+    [place.name, place.province, ...(place.aliases ?? [])].some((term) =>
+      term.toLowerCase().includes(query),
+    ),
+  ).slice(0, 6);
+
+  matches.forEach((place, index) => {
+    const option = document.createElement("li");
+    option.id = `location-suggestion-${index}`;
+    option.className = "location-suggestion";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    option.textContent = `${place.name}, ${place.province}`;
+    option.addEventListener("mousedown", (event) => event.preventDefault());
+    option.addEventListener("click", () => selectLocationSuggestion(place));
+    locationSuggestions.append(option);
+  });
+
+  locationSuggestions.hidden = matches.length === 0;
+  locationInput.setAttribute("aria-expanded", String(matches.length > 0));
+}
+
+function setActiveSuggestion(index) {
+  const options = [...locationSuggestions.children];
+  if (options.length === 0) return;
+
+  activeSuggestionIndex = (index + options.length) % options.length;
+  options.forEach((option, optionIndex) => {
+    const isActive = optionIndex === activeSuggestionIndex;
+    option.setAttribute("aria-selected", String(isActive));
+    if (isActive) {
+      locationInput.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
 locationInput.addEventListener("focus", updateLocationPreview);
-locationInput.addEventListener("input", updateLocationPreview);
+locationInput.addEventListener("input", () => {
+  updateLocationPreview();
+  renderLocationSuggestions();
+});
+locationInput.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown" && !locationSuggestions.hidden) {
+    event.preventDefault();
+    setActiveSuggestion(activeSuggestionIndex + 1);
+  } else if (event.key === "ArrowUp" && !locationSuggestions.hidden) {
+    event.preventDefault();
+    setActiveSuggestion(activeSuggestionIndex - 1);
+  } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
+    event.preventDefault();
+    const query = locationInput.value.trim().toLowerCase();
+    const matches = LOCATION_PLACES.filter((place) =>
+      [place.name, place.province, ...(place.aliases ?? [])].some((term) =>
+        term.toLowerCase().includes(query),
+      ),
+    ).slice(0, 6);
+    if (matches[activeSuggestionIndex]) selectLocationSuggestion(matches[activeSuggestionIndex]);
+  } else if (event.key === "Escape") {
+    closeLocationSuggestions();
+  }
+});
 locationInput.addEventListener("blur", () => {
+  closeLocationSuggestions();
   if (!locationInput.value.trim()) {
     locationMap.classList.remove("is-visible");
   }
+});
+
+gpsLocationButton.addEventListener("click", () => {
+  if (!("geolocation" in navigator)) {
+    locationMap.classList.add("is-visible");
+    locationMapStatus.textContent = "GPS is not available in this browser. Type a location instead.";
+    return;
+  }
+
+  gpsLocationButton.disabled = true;
+  locationMap.classList.add("is-visible");
+  locationMapStatus.textContent = "Waiting for your browser's location permission…";
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      locationInput.value = `GPS: ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
+      closeLocationSuggestions();
+      updateLocationPreview();
+      gpsLocationButton.disabled = false;
+      locationInput.focus();
+    },
+    (error) => {
+      const message =
+        error.code === error.PERMISSION_DENIED
+          ? "Location permission was denied. Allow it in your browser settings or type a location."
+          : error.code === error.POSITION_UNAVAILABLE
+            ? "Your location could not be determined. Try again or type a location."
+            : "GPS request timed out. Try again or type a location.";
+      locationMapStatus.textContent = message;
+      gpsLocationButton.disabled = false;
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+  );
 });
 
 function isSavedReport(report) {
@@ -234,6 +500,8 @@ reportForm.addEventListener("submit", (event) => {
     locationMap.classList.remove("is-visible");
     locationMapStatus.textContent = "Start typing a town or province";
     locationMapMarker.setAttribute("transform", "translate(181 133)");
+    locationMapMarker.style.display = "";
+    locationSuggestions.replaceChildren();
   } catch (error) {
     console.error("Could not save report in browser storage.", error);
     formMessage.textContent =
